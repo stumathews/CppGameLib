@@ -14,9 +14,13 @@
       "name": "linux",
       "generator" : "Ninja",
       "binaryDir": "${sourceDir}/builddir",
+       "environment": {
+         "VCPKG_ROOT": "/home/stuart/repos/vcpkg"
+  	},
       "cacheVariables": {
         "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
-        "CMAKE_BUILD_TYPE": "Debug"
+        "CMAKE_BUILD_TYPE": "Debug",
+	"VCPKG_MANIFEST_FEATURES": "http"
       }
     }
   ]

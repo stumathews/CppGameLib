@@ -9,5 +9,13 @@
     "sdl2-mixer",
     "sdl2-image",
     "vcpkg-tool-ninja"
-  ]
+  ],
+  "features": {
+    "http": {
+      "description": "HTTP support using libcurl",
+      "dependencies": [
+        "curl"
+      ]
+    }
+  }
 }

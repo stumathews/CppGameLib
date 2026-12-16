@@ -2,6 +2,13 @@ cmake_minimum_required(VERSION 3.21)
 
 project(cppgamelib VERSION 1.0)
 
+option(CPPGAMELIB_WITH_HTTP "Enable HTTP functionality (libcurl)" OFF)
+option(CPPGAMELIB_HTTP_TESTS "Build tests" OFF)
+
+message(STATUS "CppGameLib HTTP: ${CPPGAMELIB_WITH_HTTP}")
+message(STATUS "CppGameLib HTTP tests: ${CPPGAMELIB_HTTP_TESTS}")
+       
+
 include(GenerateExportHeader)
 
 # Include functionality that will help us create the package config for this project
@@ -327,6 +334,20 @@ time/Timer.cpp
 time/time.cpp
 )
 
+if(CPPGAMELIB_WITH_HTTP)
+
+    find_package(CURL REQUIRED)
+
+    list(APPEND headerFiles
+        net/http/HttpClient.h
+    )
+
+    list(APPEND sourceFiles
+        net/http/HttpClient.cpp
+    )
+
+endif()
+
 # Combine the header and source files int a variable called sourceAndHeaderFiles
 
 set(sourceAndHeaderFiles ${headerFiles})
@@ -453,6 +474,22 @@ add_sdl2_static_dependencies(${SDL2_TTF_TARGET})
 add_sdl2_static_dependencies(${SDL2_IMAGE_TARGET})
 add_sdl2_static_dependencies(${SDL2_MIXER_TARGET})
 
+
+if(CPPGAMELIB_WITH_HTTP)
+
+    target_link_libraries(cppgamelib
+        PRIVATE
+            CURL::libcurl
+    )
+
+    # Allows consuming app to use "#ifdef CPPGAMELIB_HAS_HTTP  #include <net/http/HttpClient.h> #endif" as a compiler directive - useful
+    target_compile_definitions(cppgamelib
+        PUBLIC
+            CPPGAMELIB_HAS_HTTP
+    )
+
+endif()
+
 # Make an executable that runs all the tests the provided files
 enable_testing()
 
@@ -495,6 +532,22 @@ add_executable(NetworkingTests
 Tests/Tests/NetworkingTests.cpp
 )
 
+# Add http tests if the http functionality in the library is enabled
+if(CPPGAMELIB_HTTP_TESTS AND NOT CPPGAMELIB_WITH_HTTP)
+    message(FATAL_ERROR "CPPGAMELIB_HTTP_TESTS requires CPPGAMELIB_WITH_HTTP")
+endif()
+
+if(CPPGAMELIB_HTTP_TESTS)
+    if(NOT CPPGAMELIB_WITH_HTTP)
+        message(FATAL_ERROR "HTTP tests require HTTP functionality")
+    endif()
+
+    target_sources(AllTests PRIVATE
+        Tests/Tests/HttpTests.cpp
+    )
+    
+endif()
+
 # Set the properties for the test executables
 set_target_properties(AllTests PROPERTIES LINKER_LANGUAGE CXX)
 set_target_properties(NetworkingTests PROPERTIES LINKER_LANGUAGE CXX)
@@ -535,6 +588,9 @@ PRIVATE
 )
 
 target_include_directories(NetworkingTests PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
+
+
 
 # Copy test files in the output folder of the AllTests target
 add_custom_command(

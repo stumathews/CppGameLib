@@ -10,6 +10,7 @@ namespace gamelib
 	// 3) OnTerminate function if (status is non-running)
 
 	// A selector composite runs each child behavior in order of priority until one succeeds
+	// remembers its running child, not its successful child.
 	class Selector : public Composite
 	{
 	protected:

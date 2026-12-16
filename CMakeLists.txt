@@ -650,13 +650,19 @@ write_basic_package_version_file(
 
 set(ConfigPackageLocation lib/cmake/cppgamelib)
 
+configure_package_config_file(
+    cmake/cppgamelibConfig.cmake.in
+    "${CMAKE_CURRENT_BINARY_DIR}/cppgamelib/cppgamelibConfig.cmake"
+    INSTALL_DESTINATION ${ConfigPackageLocation}
+)
+
 # install the package config file (this imports the exported target file previously created) and the version file
 install(
-  FILES
-    cmake/cppgamelibConfig.cmake # This file must be created by us
-    "${CMAKE_CURRENT_BINARY_DIR}/cppgamelib/cppgamelibConfigVersion.cmake"
-  DESTINATION
-    ${ConfigPackageLocation}
-  COMPONENT
-    Devel
+    FILES
+        "${CMAKE_CURRENT_BINARY_DIR}/cppgamelib/cppgamelibConfig.cmake"
+        "${CMAKE_CURRENT_BINARY_DIR}/cppgamelib/cppgamelibConfigVersion.cmake"
+    DESTINATION
+        ${ConfigPackageLocation}
+    COMPONENT
+        Devel
 )

@@ -1,0 +1,7 @@
+include(CMakeFindDependencyMacro)
+
+if(@CPPGAMELIB_WITH_HTTP@)
+    find_dependency(CURL CONFIG REQUIRED)
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/cppgamelib.cmake")

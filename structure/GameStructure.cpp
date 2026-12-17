@@ -35,10 +35,10 @@ namespace gamelib
 	                               const bool hideWindow = false)
 	{
 		// Read config about the game's settings
-		const auto beVerbose = SettingsManager::Bool("global", "verbose");
+		const auto verbose = SettingsManager::Bool("global", "verbose");
 
 
-		LogMessage("Initializing GameStructure...", beVerbose);
+		LogMessage("Initializing GameStructure...", verbose);
 
 		if (screenWidth == 0) { screenWidth = SettingsManager::Int("global", "screen_width"); }
 		if (screenHeight == 0) { screenHeight = SettingsManager::Int("global", "screen_height"); }
@@ -46,7 +46,7 @@ namespace gamelib
 		// Perform the initialization
 		if (SettingsManager::Bool("global", "isNetworkGame"))
 		{
-			LogMessage("Initializing NetworkManager...", beVerbose);
+			LogMessage("Initializing NetworkManager...", verbose);
 			LogOnFailure(NetworkManager::Get()->Initialize(), "Could not initialize network manager");
 		}
 
@@ -59,18 +59,18 @@ namespace gamelib
 
 #ifdef CPPGAMELIB_HAS_HTTP
 		// Initialize Curl
-		LogMessage("Initializing curl", beVerbose, false);
+		LogMessage("Initializing curl", verbose, false);
 		if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK)
 			throw std::runtime_error("CURL initialization failed");
 #endif
 
 		// Final check to see if all subsystems are initialized OK
-		if (IsFailedOrFalse(LogOnFailure(InitializeSdl(screenWidth, screenHeight, title, hideWindow), "Could not initialize SDL, aborting.")) ||
+		if (IsFailedOrFalse(LogOnFailure(InitializeSdl(screenWidth, screenHeight, title, hideWindow, verbose), "Could not initialize SDL, aborting.")) ||
 			IsFailedOrFalse(LogOnFailure(EventManager::Get()->Initialize(), "Could not initialize event manager")) ||
 			IsFailedOrFalse(LogOnFailure(ResourceManager::Get()->Initialize(resourceFilePath), "Could not initialize resource manager")) ||
 			IsFailedOrFalse(LogOnFailure(SceneManager::Get()->Initialize(sceneFolderPath), "Could not initialize scene manager")))
 		{
-			LogMessage("One or more subsystems failed to initialize", beVerbose, true);
+			LogMessage("One or more subsystems failed to initialize", verbose, true);
 			return false;
 		}
 
@@ -122,9 +122,9 @@ namespace gamelib
 		return true;
 	}
 
-	bool GameStructure::InitializeSdl(const int screenWidth, const int screenHeight, const string& windowTitle, const bool hideWindow = false)
+	bool GameStructure::InitializeSdl(const int screenWidth, const int screenHeight, const string& windowTitle, const bool hideWindow = false, const bool verbose = false)
 	{
-		LogMessage("Initializing SDL...", true);
+		LogMessage("Initializing SDL...", verbose);
 		// Initialize SDL Video and Audio subsystems
 		if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) < 0)
 		{

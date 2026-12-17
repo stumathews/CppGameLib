@@ -25,11 +25,12 @@ namespace gamelib
 	/// </summary>
 	bool ResourceManager::Initialize(const std::string& filePath)
 	{
-		Logger::Get()->LogThis("ResourceManager::initialize()", true);
 
 		IndexResourceFile(filePath);
 
 		debug = SettingsManager::Get()->GetBool("global", "verbose");
+
+		Logger::Get()->LogThis("ResourceManager::initialize()", debug);
 
 		// We will load the resources for the level that has been loaded
 
@@ -77,7 +78,7 @@ namespace gamelib
 					<< string(asset->Name)
 					<< " asset loaded.";
 
-					Logger::Get()->LogThis(message.str());
+					Logger::Get()->LogThis(message.str(), debug);
 
 					countLoadedResources++;
 					countUnloadedResources--;
@@ -94,7 +95,7 @@ namespace gamelib
 					<<  string(asset->Name)
 					<< " asset unloaded.";
 
-					Logger::Get()->LogThis(message.str());
+					Logger::Get()->LogThis(message.str(), debug);
 
 					countUnloadedResources++;
 					countLoadedResources--;
@@ -134,7 +135,7 @@ namespace gamelib
 		Reset();
 
 		message << "Indexing resources file: " << resourcesFilePath.c_str();
-		Logger::Get()->LogThis(message.str());
+		Logger::Get()->LogThis(message.str(), debug);
 
 		// Index resources from resource file (no loading occurs)
 		XMLDocument xmlDocument;
@@ -149,7 +150,7 @@ namespace gamelib
 			message.str("");
 			message.clear();
 			message << "Reading Assets...";
-			Logger::Get()->LogThis(message.str());
+			Logger::Get()->LogThis(message.str(), debug);
 
 			// Get the Assets XML node
 			auto* pAssetsNode = xmlDocument.FirstChildElement("Assets");
@@ -183,7 +184,7 @@ namespace gamelib
 								<< " Uid=" << theAsset->Uid
 								<< " FilePath="<< theAsset->FilePath;
 
-						Logger::Get()->LogThis(message.str());
+						Logger::Get()->LogThis(message.str(), debug);
 
 						if (theAsset != nullptr)
 						{
@@ -198,7 +199,7 @@ namespace gamelib
 							message.clear();
 							message << "No asset manager defined for " << ptrAssetType;
 
-							Logger::Get()->LogThis(message.str());
+							Logger::Get()->LogThis(message.str(), debug);
 
 							THROW(static_cast<int>(ResourceManager::ErrorNumbers::NoAssetManagerForType), message.str(),
 							      this->GetSubscriberName());

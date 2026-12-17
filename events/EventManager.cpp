@@ -15,8 +15,7 @@ using namespace std;
 
 namespace gamelib
 {	
-	EventManager::EventManager() : logEvents(false), printStatistics(false)
-	{
+	EventManager::EventManager() : logEvents(false), printStatistics(false), verbose(false) {
 	}
 
 	std::map<const EventId, std::vector<IEventSubscriber*>> EventManager::GetSubscriptions()
@@ -70,21 +69,24 @@ namespace gamelib
 
 	EventManager::~EventManager()
 	{
-		Logger::Get()->LogThis("Event manager dying.");
+		Logger::Get()->LogThis("Event manager dying.", verbose);
 	}
 
 	
 	bool EventManager::Initialize() 
 	{
-		LogMessage("Initializing EventManager...", true);
+
 		logEvents = SettingsManager::Get()->GetBool("eventManager", "logEvents");
+		verbose = SettingsManager::Get()->GetBool("global", "verbose");
+
+		LogMessage("Initializing EventManager...", verbose);
 		return true;
 	}
 
 	void EventManager::RaiseEvent(const shared_ptr<Event>& event, IEventSubscriber* you)
 	{	
 		if(event == nullptr) { THROW(0, "Can't raise a null or empty event", "EventManager");}
-		if(!you) { Logger::Get()->LogThis("Invalid sender", true); return; }
+		if(!you) { Logger::Get()->LogThis("Invalid sender", verbose); return; }
 		
 		event->Origin = you->GetSubscriberName();
 		
@@ -103,7 +105,7 @@ namespace gamelib
 			std::stringstream log;
 			log << "EventManager: " << you->GetSubscriberName() << " raised to event " << event->Id.Name;
 
-			if (event->Id.PrimaryId != UpdateAllGameObjectsEventTypeEventId.PrimaryId) { Logger::Get()->LogThis(log.str()); }
+			if (event->Id.PrimaryId != UpdateAllGameObjectsEventTypeEventId.PrimaryId) { Logger::Get()->LogThis(log.str(), verbose); }
 		}
 	}
 
@@ -121,7 +123,7 @@ namespace gamelib
 			std::stringstream message;
 			message << "EventManager: " << pYou->GetSubscriberName() << " subscribed to event " << eventId.Name;
 
-			Logger::Get()->LogThis(message.str());
+			Logger::Get()->LogThis(message.str(), verbose);
 		}
 	}
 

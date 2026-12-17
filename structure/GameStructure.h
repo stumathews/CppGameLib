@@ -44,7 +44,7 @@ namespace gamelib
 
 	private:
 		// Initialize SDL
-		static bool InitializeSdl(int screenWidth, int screenHeight, const std::string& windowTitle, const bool hideWindow);
+		static bool InitializeSdl(int screenWidth, int screenHeight, const std::string &windowTitle, bool hideWindow, bool verbose);
 
 		// Reference to the provided game loop
 		std::shared_ptr<IGameLoopStrategy> gameLoop;

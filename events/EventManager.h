@@ -10,6 +10,8 @@
 #include <functional>
 #include <mutex>
 
+#include "file/SettingsManager.h"
+
 namespace gamelib
 {
 	class Event;
@@ -65,6 +67,7 @@ namespace gamelib
 		bool printStatistics;
 		std::function<void(const std::shared_ptr<Event>& event, IEventSubscriber* pSubscriber)> tap = nullptr;
 		mutable std::mutex mutex;
+		bool verbose;
 	};
 }
 

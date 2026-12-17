@@ -25,9 +25,9 @@ namespace gamelib
 		/// Log message to logger
 		/// </summary>
 		/// <param name="message">Message to log</param>
-		/// <param name="beVerbose">Log to file</param>
+		/// <param name="show">if true, log the message otherwise do nothing</param>
 		/// <param name="logStdout">Log to std out</param>
-		void LogThis(const std::string& message, bool beVerbose = false, bool logStdout = true) const;
+		void LogThis(const std::string& message, bool show = true, bool logStdout = true) const;
 	protected:
 		static Logger* instance;
 	private:

@@ -28,12 +28,12 @@ namespace gamelib
 		logfile->Close();
 	}
 
-	void Logger::LogThis(const string& message, const bool beVerbose, const bool logStdout) const
+	void Logger::LogThis(const string& message, const bool show, const bool logStdout) const
 	{
 		bool fallbackToStdOut = func == nullptr;
 
-		// Verbose logging goes to specific function, writes to file usually
-		if (beVerbose)
+		// Verbose logging enables logging, otherwise no log is written
+		if (show)
 		{
 			if (!fallbackToStdOut)
 			{
@@ -50,10 +50,9 @@ namespace gamelib
 
 			logfile->Append(message + "\n");
 		}
-
-		// Explicitly asked to write to std out
-		if (logStdout && !fallbackToStdOut)
+		else if (logStdout && !fallbackToStdOut)
 		{
+			// Explicitly asked to write to std out (despite verbose being false)
 			LogToStdOut(message);
 		}
 	}

@@ -4,7 +4,10 @@ using namespace std;
 
 namespace gamelib
 {
-	Logger::Logger(LoggingFunc func) : func(std::move(func)) {}
+	Logger::Logger(LoggingFunc func) : func(std::move(func))
+	{
+		logfile = std::make_shared<TextFile>("gamelib.log");
+	}
 
 	Logger* Logger::Get()
 	{
@@ -19,6 +22,11 @@ namespace gamelib
 	}
 
 	Logger* Logger::instance = nullptr;
+
+	Logger::~Logger()
+	{
+		logfile->Close();
+	}
 
 	void Logger::LogThis(const string& message, const bool beVerbose, const bool logStdout) const
 	{
@@ -39,13 +47,15 @@ namespace gamelib
 				// Fallback to std output
 				LogToStdOut(message);
 			}
+
+			logfile->Append(message + "\n");
 		}
 
 		// Explicitly asked to write to std out
 		if (logStdout && !fallbackToStdOut)
 		{
 			LogToStdOut(message);
-		}		
+		}
 	}
 
 	void Logger::LogToStdOut(const string& message)

@@ -37,14 +37,19 @@ namespace gamelib
 		// Read config about the game's settings
 		const auto beVerbose = SettingsManager::Bool("global", "verbose");
 
+
+		LogMessage("Initializing GameStructure...", beVerbose);
+
 		if (screenWidth == 0) { screenWidth = SettingsManager::Int("global", "screen_width"); }
 		if (screenHeight == 0) { screenHeight = SettingsManager::Int("global", "screen_height"); }
 
 		// Perform the initialization
 		if (SettingsManager::Bool("global", "isNetworkGame"))
 		{
+			LogMessage("Initializing NetworkManager...", beVerbose);
 			LogOnFailure(NetworkManager::Get()->Initialize(), "Could not initialize network manager");
 		}
+
 
 		const auto title = SettingsManager::Bool("global", "isNetworkGame")
 							   ? NetworkManager::Get()->IsGameServer()
@@ -54,7 +59,7 @@ namespace gamelib
 
 #ifdef CPPGAMELIB_HAS_HTTP
 		// Initialize Curl
-		LogMessage("Initializing curl", beVerbose, true);
+		LogMessage("Initializing curl", beVerbose, false);
 		if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK)
 			throw std::runtime_error("CURL initialization failed");
 #endif
@@ -119,6 +124,7 @@ namespace gamelib
 
 	bool GameStructure::InitializeSdl(const int screenWidth, const int screenHeight, const string& windowTitle, const bool hideWindow = false)
 	{
+		LogMessage("Initializing SDL...", true);
 		// Initialize SDL Video and Audio subsystems
 		if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) < 0)
 		{

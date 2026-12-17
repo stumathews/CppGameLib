@@ -75,7 +75,8 @@ namespace gamelib
 
 	
 	bool EventManager::Initialize() 
-	{ 
+	{
+		LogMessage("Initializing EventManager...", true);
 		logEvents = SettingsManager::Get()->GetBool("eventManager", "logEvents");
 		return true;
 	}

@@ -14,11 +14,11 @@ namespace gamelib
 		
 		~TextFile();
 		void Append(const std::string& line, bool includeTimeString = true);
-		void Create(const std::string& fileName);
 		void Flush();
 		void Close();
 
 	private:
+		void Create(const std::string& fileName);
 		std::ofstream file;
 		std::stringstream buffer;
 		static std::string GetTimeString();

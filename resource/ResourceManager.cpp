@@ -25,6 +25,8 @@ namespace gamelib
 	/// </summary>
 	bool ResourceManager::Initialize(const std::string& filePath)
 	{
+		Logger::Get()->LogThis("ResourceManager::initialize()", true);
+
 		IndexResourceFile(filePath);
 
 		debug = SettingsManager::Get()->GetBool("global", "verbose");
@@ -32,8 +34,6 @@ namespace gamelib
 		// We will load the resources for the level that has been loaded
 
 		EventManager::Get()->SubscribeToEvent(SceneChangedEventTypeEventId, this);
-
-		Logger::Get()->LogThis("ResourceManager::initialize()");
 
 		return true;
 	}

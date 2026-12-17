@@ -1,9 +1,13 @@
 #pragma once
 #include <iostream>
 #include <functional>
+#include <memory>
+
+#include "TextFile.h"
 
 namespace gamelib
 {
+	class TextFile;
 	typedef std::function<void(std::string)> LoggingFunc;
 
 	class Logger
@@ -15,6 +19,7 @@ namespace gamelib
 		static Logger* Get();
 		Logger(const Logger& other) = delete;
 		Logger& operator=(const Logger& other) = delete;
+		~Logger();
 
 		/// <summary>
 		/// Log message to logger
@@ -29,5 +34,6 @@ namespace gamelib
 		LoggingFunc func;	
 		void static LogToStdOut(const std::string& message);
 		explicit Logger(LoggingFunc func = nullptr);
+		std::shared_ptr<TextFile> logfile {};
 	};
 }

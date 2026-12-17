@@ -16,7 +16,7 @@
 		<setting name="print_debugging_text" type="bool">false</setting>
 		<setting name="print_debugging_text_neighbours_only" type="bool">true</setting>
 		<setting name="numPickups" type="int">20</setting>
-		<setting name="isNetworkGame" type="bool">true</setting>
+		<setting name="isNetworkGame" type="bool">false</setting>
 		<setting name="createAutoLevel" type="bool">false</setting>
 		<setting name="level1FileName" type="string">data\\Level5.xml</setting>
 		<setting name="level2FileName" type="string">data\\Level2.xml</setting>

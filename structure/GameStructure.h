@@ -36,7 +36,7 @@ namespace gamelib
 
 		// Same as Initialize(...) but less typing
 		bool Initialize(const GameScreen &gameScreen, const std::string &resourceFilePath, const std::string &sceneFolderPath) {
-			return Initialize(gameScreen.Width, gameScreen.Height, gameScreen.Title, resourceFilePath, sceneFolderPath, gameScreen.hide);
+			return Initialize(gameScreen.Width, gameScreen.Height, gameScreen.Title, resourceFilePath, sceneFolderPath, gameScreen.Hide);
 		}
 
 		// Run your game loop, using the loop's update and draw functions

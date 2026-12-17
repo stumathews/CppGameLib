@@ -9,7 +9,7 @@ namespace gamelib
         int Width = 800;
         int Height = 600;
         const std::string Title = "My Game Title Goes Here";
-        bool hide = false;
+        bool Hide = false;
     };
 }
 

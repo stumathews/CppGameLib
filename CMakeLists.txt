@@ -8,12 +8,11 @@ option(CPPGAMELIB_HTTP_TESTS "Build tests" OFF)
 message(STATUS "CppGameLib HTTP: ${CPPGAMELIB_WITH_HTTP}")
 message(STATUS "CppGameLib HTTP tests: ${CPPGAMELIB_HTTP_TESTS}")
 
+# Include functionality that allows us to generate header files
 include(GenerateExportHeader)
 
 # Include functionality that will help us create the package config for this project
 include(CMakePackageConfigHelpers)
-
-enable_testing()
 
 # Use the latest C++ standard
 set(CMAKE_CXX_STANDARD 20)
@@ -348,16 +347,15 @@ if(CPPGAMELIB_WITH_HTTP)
 endif()
 
 # Combine the header and source files int a variable called sourceAndHeaderFiles
-
 set(sourceAndHeaderFiles ${headerFiles})
 list (APPEND sourceAndHeaderFiles ${sourceFiles})
 
-# Create a static library.
+# We're creating a static library.
 add_library(cppgamelib STATIC)
 
-# set the libraries source files and expose its header files as to consumers (public)
+# Configure libary: Set the libraries source files and expose its header files as to consumers (public)
 target_sources(cppgamelib
- # Private files are used by the library. Added to the SOURCES property of the target.
+ # Private files are used by the library.
  PRIVATE 
   ${sourceFiles}
  PUBLIC # Public files are added to both the SOURCES and INTERFACE_SOURCES properties of the target.
@@ -369,7 +367,14 @@ target_sources(cppgamelib
   FILES ${headerFiles} # these are relative to CMAKE_CURRENT_SOURCE_DIR, so no need to specify the path
 )
 
+# Add an alias
 add_library(cppgamelib::cppgamelib ALIAS cppgamelib)
+
+# Set a few properties for the library
+set_target_properties(cppgamelib
+        PROPERTIES
+        LINKER_LANGUAGE CXX
+)
 
 # Generate a header file containing preprocessor macro definitions to control C/C++ symbol visibility.
 generate_export_header(cppgamelib)
@@ -382,6 +387,7 @@ find_package(SDL2 CONFIG REQUIRED)
 find_package(SDL2_ttf CONFIG REQUIRED)
 find_package(SDL2_image CONFIG REQUIRED)
 find_package(SDL2_mixer CONFIG REQUIRED)
+find_package(Lua REQUIRED)
 
 # --- SDL2 core ---
 set(SDL2_CORE_TARGET SDL2::SDL2)
@@ -422,14 +428,6 @@ macro(add_sdl2_static_dependencies target)
     endif()
 endmacro()
 
-
-find_package(Lua REQUIRED)
-
-# Set a few properties for the library 
-set_target_properties(cppgamelib 
- PROPERTIES 
- LINKER_LANGUAGE CXX 
-)
 
 # Link to external dependencies
 # Link external dependencies
@@ -527,7 +525,7 @@ add_executable(AllTests
 
 # Add an executable for running only the networking tests
 add_executable(NetworkingTests
-Tests/Tests/NetworkingTests.cpp
+    Tests/Tests/NetworkingTests.cpp
 )
 
 # Add http tests if the http functionality in the library is enabled
@@ -587,9 +585,6 @@ PRIVATE
 
 target_include_directories(NetworkingTests PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
-
-
-
 # Copy test files in the output folder of the AllTests target
 add_custom_command(
   TARGET AllTests POST_BUILD
@@ -604,7 +599,6 @@ add_custom_command(
           "${CMAKE_CURRENT_SOURCE_DIR}/testdata/"
           ${CMAKE_BINARY_DIR}
 )
-
 
 # Note: We set the working dir of the test to the target output folder otherwise is runs tests from builddir and can't find the configuration files as they are not in the build dir, but the target dir (eg. Release/ etc)
 add_test(NAME MainTests COMMAND AllTests WORKING_DIRECTORY $<TARGET_FILE_DIR:AllTests>)

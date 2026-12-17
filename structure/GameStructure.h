@@ -1,7 +1,9 @@
 #pragma once
 
 #include <functional>
+#include <memory>
 
+#include "FixedStepGameLoop.h"
 #include "events/EventSubscriber.h"
 #include "time/DeltaTime.h"
 
@@ -14,7 +16,7 @@ namespace gamelib
 	/// <summary>
 	/// logical structure of the game such as the game initialization, game loop etc.
 	/// </summary>
-	class GameStructure final : public EventSubscriber
+	class GameStructure final
 	{
 	public:
 
@@ -23,66 +25,26 @@ namespace gamelib
 		GameStructure& operator=(const GameStructure& other) = delete;
 		GameStructure& operator=(const GameStructure&& other) = delete;
 
-		// Use default game loop
-		explicit GameStructure(std::function<void(const gamelib::DeltaTime* deltaTime)> getInputFunction);
-
-		// Use the specified game loop
+		// Pass in your game-loop strategy (this will contain your loop and the update and draw functions your loop will call)
 		explicit GameStructure(std::shared_ptr<IGameLoopStrategy> gameLoop);
 
-		// Initialize all dependencies and requirements
-		bool Initialize(int screenWidth, int screenHeight, const std::string &windowTitle,
-		                const std::string &resourceFilePath, const std::string &sceneFolderPath,
-		                bool hideWindow );
-
-		// Finish up and unload the Game structure
-		~GameStructure() override;
+		// Initialize all dependencies and requirements (eg. SDL, EventManager, ResourceManager,SceneManager)
+		static bool Initialize(int screenWidth, int screenHeight, const std::string &windowTitle,
+		                       const std::string &resourceFilePath, const std::string &sceneFolderPath,
+		                       bool hideWindow );
 
 		// Releases resources incl. resource admin and other game subsystems
 		static bool Unload();
+
+		~GameStructure();
 
 		// Do the Game Loop
 		bool DoGameLoop(GameWorldData* gameWorldData) const;	
 		
 
 	private:
-
-		[[nodiscard]] std::shared_ptr<VariableGameLoop> MakeVariableGameLoop() const;
-
-		// Draw the game
-		static void Draw(unsigned long);
-
-		// Update the game
-		void Update(const gamelib::DeltaTime* deltaTime) const;
-		
-		// Handle any game Structure events
-		std::vector<std::shared_ptr<Event>> HandleEvent(const std::shared_ptr<Event>& event, const gamelib::DeltaTime* deltaTime) override;
-
-		// Name we register with the event system
-		std::string GetSubscriberName() override;
-
 		// Initialize SDL
 		static bool InitializeSdl(int screenWidth, int screenHeight, const std::string& windowTitle, const bool hideWindow);
-
-		// Read keyboard/controller input
-		void ReadKeyboard(const gamelib::DeltaTime* deltaTime) const;
-
-		// Read from the network
-		void ReadNetwork(const gamelib::DeltaTime* deltaTime) const;
-
-		// Get the Time now in MS
-		static long GetTimeNowMs();
-
-		// Spare time (Not drawing and not updating)
-		static void HandleSpareTime(long);
-
-		// Store the input function (get physical player/controller input)
-		std::function<void(const gamelib::DeltaTime* deltaTime)> getControllerInputFunction;
-
-		// If we should routinely check for keyboard events
-		bool sampleInput{};
-
-		// If we should routinely check for network events
-		bool sampleNetwork{};
 
 		// Reference to the provided game loop
 		std::shared_ptr<IGameLoopStrategy> gameLoop;

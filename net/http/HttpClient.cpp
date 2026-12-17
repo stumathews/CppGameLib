@@ -1,16 +1,12 @@
 
 #include "HttpClient.h"
 
+#include <exception>
+#include <functional>
 #include <memory>
 #include <stdexcept>
 #include <string>
 #include <curl/curl.h>
-#include <functional>
-#include <string>
-#include <string_view>
-#include <stdexcept>
-#include <memory>
-#include <exception>
 
 namespace gamelib
 {

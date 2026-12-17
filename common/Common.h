@@ -74,8 +74,8 @@ namespace gamelib
 
 	inline bool LogOnFailure(const bool condition, const std::string& message)
 	{
-		if(condition == false){
-			
+		if(condition == false)
+		{
 			LogMessage(message, true);
 		}
 		return condition;

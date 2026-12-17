@@ -2,11 +2,8 @@
 #include <iostream>
 #include "GameStructure.h"
 #include <functional>
-#include <SDL_ttf.h>
 #include "audio/AudioManager.h"
 #include "common/Common.h"
-#include "events/AddGameObjectToCurrentSceneEvent.h"
-#include "events/UpdateAllGameObjectsEvent.h"
 #include "events/EventManager.h"
 #include "graphic/SDLGraphicsManager.h"
 #include "resource/ResourceManager.h"
@@ -14,138 +11,65 @@
 #include <string>
 #include <net/NetworkManager.h>
 #include "Logging/ErrorLogManager.h"
-#include <events/UpdateProcessesEvent.h>
-#include "VariableGameLoop.h"
-#include "events/EventFactory.h"
 #include "font/FontManager.h"
 #include "file/SettingsManager.h"
 #include <time/time.h>
+
+#ifdef CPPGAMELIB_HAS_HTTP
+#include "curl/curl.h"
+#endif
 
 using namespace std;
 
 namespace gamelib
 {
-
 	GameStructure::GameStructure(std::shared_ptr<IGameLoopStrategy> gameLoop): gameLoop(std::move(gameLoop))
 	{
-		// Empty
 	}
 
-	shared_ptr<VariableGameLoop> GameStructure::MakeVariableGameLoop() const
-	{
-		// Specify the update function that variable game loop will use
-		auto onUpdateFn = [&](const gamelib::DeltaTime* deltaTime) { Update(deltaTime); };
-
-		// Specify the drawing function the variable game loop will use
-		auto drawFn = [&]() { Draw(0UL); };
-
-		// Create a variable game loop clas that calls the above functions
-		return make_shared<VariableGameLoop>(onUpdateFn, drawFn);
-	}
-
-	GameStructure::GameStructure(std::function<void(const gamelib::DeltaTime* deltaTime)> getInputFunction)
-		: getControllerInputFunction(std::move(getInputFunction)), gameLoop(nullptr)
-	{
-		// We use the old variable game loop if we don't specify a specific one
-		gameLoop =  MakeVariableGameLoop();		
-	}
-
-	bool GameStructure::DoGameLoop(GameWorldData* gameWorldData) const
-	{
-		gameLoop->Loop(gameWorldData);
-
-		std::cout << "Game done" << '\n';
-
-		return true;
-	}
-
-	bool GameStructure::Initialize(int screenWidth, 
-									int screenHeight,
-									const string& windowTitle,
-	                                const string& resourceFilePath, 
-								    const string& sceneFolderPath,
-								    const bool hideWindow = false)
+	bool GameStructure::Initialize(int screenWidth,
+	                               int screenHeight,
+	                               const string& windowTitle,
+	                               const string& resourceFilePath,
+	                               const string& sceneFolderPath,
+	                               const bool hideWindow = false)
 	{
 		// Read config about the game's settings
 		const auto beVerbose = SettingsManager::Bool("global", "verbose");
-
-		sampleInput = SettingsManager::Bool("gameStructure", "sampleInput");
-		sampleNetwork = SettingsManager::Bool("gameStructure", "sampleNetwork");
 
 		if (screenWidth == 0) { screenWidth = SettingsManager::Int("global", "screen_width"); }
 		if (screenHeight == 0) { screenHeight = SettingsManager::Int("global", "screen_height"); }
 
 		// Perform the initialization
-		return LogThis("GameStructure::initialize()", beVerbose, [&]()
+		if (SettingsManager::Bool("global", "isNetworkGame"))
 		{
-			if (SettingsManager::Bool("global", "isNetworkGame"))
-			{
-				LogOnFailure(NetworkManager::Get()->Initialize(), "Could not initialize network manager");
-			}
+			LogOnFailure(NetworkManager::Get()->Initialize(), "Could not initialize network manager");
+		}
 
-			const auto title = SettingsManager::Bool("global", "isNetworkGame")
-				                   ? NetworkManager::Get()->IsGameServer()
-					                     ? windowTitle + " (Multi-player - Server)"
-					                     : windowTitle + " (Multi-player - Client)"
-				                   : windowTitle + " - Single Player Mode";
+		const auto title = SettingsManager::Bool("global", "isNetworkGame")
+							   ? NetworkManager::Get()->IsGameServer()
+									 ? windowTitle + " (Multi-player - Server)"
+									 : windowTitle + " (Multi-player - Client)"
+							   : windowTitle + " - Single Player Mode";
 
-			// Final check to see if all subsystems are initialized OK
-			if (IsFailedOrFalse(LogOnFailure(InitializeSdl(screenWidth, screenHeight, title, hideWindow),
-			                                 "Could not initialize SDL, aborting.")) ||
-				IsFailedOrFalse(LogOnFailure(EventManager::Get()->Initialize(),
-				                             "Could not initialize event manager")) ||
-				IsFailedOrFalse(LogOnFailure(ResourceManager::Get()->Initialize(resourceFilePath),
-				                             "Could not initialize resource manager")) ||
-				IsFailedOrFalse(LogOnFailure(SceneManager::Get()->Initialize(sceneFolderPath),
-				                             "Could not initialize scene manager")))
-			{ return false; }
+#ifdef CPPGAMELIB_HAS_HTTP
+		// Initialize Curl
+		LogMessage("Initializing curl", beVerbose, true);
+		if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK)
+			throw std::runtime_error("CURL initialization failed");
+#endif
 
-			return true;
-		}, true, true);
-	}
-
-	void GameStructure::Update(const gamelib::DeltaTime* deltaTime) const
-	{
-		
-		ReadKeyboard(deltaTime);
-		ReadNetwork(deltaTime);
-
-		EventManager::Get()->ProcessAllEvents(deltaTime);
-		EventManager::Get()->DispatchEventToSubscriber(EventFactory::CreateUpdateAllGameObjectsEvent(), deltaTime);
-		EventManager::Get()->DispatchEventToSubscriber(EventFactory::CreateUpdateProcessesEvent(), deltaTime);
-		std::cout << deltaTime <<  " ";
-		
-	}
-
-	void GameStructure::Draw(unsigned long percentWithinTick)
-	{
-		// Time-sensitive, skip queue. Draws the current scene
-		EventManager::Get()->DispatchEventToSubscriber(EventFactory::CreateGenericEvent(DrawCurrentSceneEventId, "GameStructure"), 0UL);
-	}
-
-
-	bool GameStructure::InitializeSdl(const int screenWidth, const int screenHeight, const string& windowTitle, const bool hideWindow = false)
-	{
-		// Initialize SDL Video and Audio subsystems
-		if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) < 0)
+		// Final check to see if all subsystems are initialized OK
+		if (IsFailedOrFalse(LogOnFailure(InitializeSdl(screenWidth, screenHeight, title, hideWindow), "Could not initialize SDL, aborting.")) ||
+			IsFailedOrFalse(LogOnFailure(EventManager::Get()->Initialize(), "Could not initialize event manager")) ||
+			IsFailedOrFalse(LogOnFailure(ResourceManager::Get()->Initialize(resourceFilePath), "Could not initialize resource manager")) ||
+			IsFailedOrFalse(LogOnFailure(SceneManager::Get()->Initialize(sceneFolderPath), "Could not initialize scene manager")))
 		{
-			std::stringstream message;
-			message << "SDL could not initialize:" << SDL_GetError();
-
-			Logger::Get()->LogThis(message.str());
-
+			LogMessage("One or more subsystems failed to initialize", beVerbose, true);
 			return false;
 		}
 
-		// Initialize Graphics, Audio and Font subsystems
-		const auto graphicsSystemInitialized = SdlGraphicsManager::Get()->Initialize(
-			screenWidth, screenHeight, windowTitle.c_str(), hideWindow);
-		const auto audioSystemInitialized = AudioManager::Initialize();
-		const auto fontSystemInitialized = FontManager::Initialize();
-
-		const auto allSystemsInitialized = graphicsSystemInitialized || audioSystemInitialized || fontSystemInitialized;
-
-		return LogOnFailure(allSystemsInitialized, "Failed to initialize SDL graphics manager");
+		return true;
 	}
 
 	bool GameStructure::Unload()
@@ -162,6 +86,10 @@ namespace gamelib
 
 			SDL_Quit();
 
+#ifdef CPPGAMELIB_HAS_HTTP
+		curl_global_cleanup();
+#endif
+
 			// All was well
 			return true;
 		}
@@ -173,53 +101,42 @@ namespace gamelib
 		}
 	}
 
-	void GameStructure::ReadKeyboard(const gamelib::DeltaTime* deltaTime) const
-	{
-		if(!sampleInput)
-		{
-			// Asked not to sample or read from the player's input controller
-			return;
-		}
-
-		// Sample input
-		getControllerInputFunction(deltaTime);
-	}
-	void GameStructure::ReadNetwork(const gamelib::DeltaTime* deltaTime) const
-	{
-		if(!sampleNetwork)
-		{
-			// Asked not to sample/read from the network during game loop
-			return;
-		}
-
-		// Listen for any network traffic sent to us (Network Manager abstracts away if we are a Game server or Game Client)
-		NetworkManager::Get()->Listen(deltaTime);
-	}
-
-	void GameStructure::HandleSpareTime(long elapsedTime)
-	{
-		// Do nothing
-	}
-
-	vector<shared_ptr<Event>> GameStructure::HandleEvent(const std::shared_ptr<Event>& the_event, const gamelib::DeltaTime* deltaTime)
-	{
-		// Do nothing - we don't subscribe to any events yet
-		return {};
-	}
-
-	string GameStructure::GetSubscriberName()
-	{
-		return "Game Structure";
-	}
-
-	long GameStructure::GetTimeNowMs()
-	{
-		return static_cast<long>(GetTimeMs());
-	}
-
 	GameStructure::~GameStructure()
 	{
 		// Ensure we unload when this object is about to die/destruct
 		Unload();
+	}
+
+	bool GameStructure::DoGameLoop(GameWorldData* gameWorldData) const
+	{
+		//Run the game loop, using the loop's update and draw functions
+		gameLoop->Loop(gameWorldData);
+
+		std::cout << "Game done" << '\n';
+
+		return true;
+	}
+
+	bool GameStructure::InitializeSdl(const int screenWidth, const int screenHeight, const string& windowTitle, const bool hideWindow = false)
+	{
+		// Initialize SDL Video and Audio subsystems
+		if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) < 0)
+		{
+			std::stringstream message;
+			message << "SDL could not initialize:" << SDL_GetError();
+
+			Logger::Get()->LogThis(message.str());
+
+			return false;
+		}
+
+		// Initialize Graphics, Audio and Font subsystems
+		const auto graphicsSystemInitialized = SdlGraphicsManager::Get()->Initialize(screenWidth, screenHeight, windowTitle.c_str(), hideWindow);
+		const auto audioSystemInitialized = AudioManager::Initialize();
+		const auto fontSystemInitialized = FontManager::Initialize();
+
+		const auto allSystemsInitialized = graphicsSystemInitialized || audioSystemInitialized || fontSystemInitialized;
+
+		return LogOnFailure(allSystemsInitialized, "Failed to initialize SDL graphics manager");
 	}
 }

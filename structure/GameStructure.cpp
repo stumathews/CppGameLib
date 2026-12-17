@@ -34,6 +34,11 @@ namespace gamelib
 	                               const string& sceneFolderPath,
 	                               const bool hideWindow = false)
 	{
+		if (isInitialized)
+		{
+			return true;
+		}
+
 		// Read config about the game's settings
 		const auto verbose = SettingsManager::Bool("global", "verbose");
 
@@ -74,7 +79,9 @@ namespace gamelib
 			return false;
 		}
 
-		return true;
+		isInitialized = true;
+
+		return isInitialized;
 	}
 
 	bool GameStructure::Unload()
@@ -114,7 +121,13 @@ namespace gamelib
 
 	bool GameStructure::DoGameLoop(GameWorldData* gameWorldData) const
 	{
-		//Run the game loop, using the loop's update and draw functions
+		if (!isInitialized)
+		{
+			LogMessage("GameStructure not Initialized.Call GameStructure::Initialize before calling DoGameLoop()", true, true);
+			return false;
+		}
+
+		// Run the game loop, using the loop's update and draw functions
 		gameLoop->Loop(gameWorldData);
 
 		std::cout << "Game done" << '\n';

@@ -5,6 +5,7 @@
 
 #include "FixedStepGameLoop.h"
 #include "events/EventSubscriber.h"
+#include "graphic/GameScreen.h"
 #include "time/DeltaTime.h"
 
 namespace gamelib
@@ -29,18 +30,22 @@ namespace gamelib
 		explicit GameStructure(std::shared_ptr<IGameLoopStrategy> gameLoop);
 
 		// Initialize all dependencies and requirements (eg. SDL, EventManager, ResourceManager,SceneManager)
-		static bool Initialize(int screenWidth, int screenHeight, const std::string &windowTitle,
+		bool Initialize(int screenWidth, int screenHeight, const std::string &windowTitle,
 		                       const std::string &resourceFilePath, const std::string &sceneFolderPath,
 		                       bool hideWindow );
+
+		// Same as Initialize(...) but less typing
+		bool Initialize(const GameScreen &gameScreen, const std::string &resourceFilePath, const std::string &sceneFolderPath) {
+			return Initialize(gameScreen.Width, gameScreen.Height, gameScreen.Title, resourceFilePath, sceneFolderPath, gameScreen.hide);
+		}
+
+		// Run your game loop, using the loop's update and draw functions
+		bool DoGameLoop(GameWorldData* gameWorldData) const;	
 
 		// Releases resources incl. resource admin and other game subsystems
 		static bool Unload();
 
 		~GameStructure();
-
-		// Do the Game Loop
-		bool DoGameLoop(GameWorldData* gameWorldData) const;	
-		
 
 	private:
 		// Initialize SDL
@@ -48,5 +53,6 @@ namespace gamelib
 
 		// Reference to the provided game loop
 		std::shared_ptr<IGameLoopStrategy> gameLoop;
+		bool isInitialized = false;
 	};
 }

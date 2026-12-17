@@ -143,6 +143,7 @@ set(headerFiles
     graphic/SDLGraphicsManager.h
     graphic/Subscribable.h
     graphic/Window.h
+    graphic/GameScreen.h
     input/IInputManager.h
     json/json11.h
     Logging/ErrorLogManager.h

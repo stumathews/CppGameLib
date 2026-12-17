@@ -45,6 +45,7 @@ namespace gamelib
 
 		LogMessage("Initializing GameStructure...", verbose);
 
+		// If 0 provided, it means read from the config file
 		if (screenWidth == 0) { screenWidth = SettingsManager::Int("global", "screen_width"); }
 		if (screenHeight == 0) { screenHeight = SettingsManager::Int("global", "screen_height"); }
 
@@ -54,7 +55,6 @@ namespace gamelib
 			LogMessage("Initializing NetworkManager...", verbose);
 			LogOnFailure(NetworkManager::Get()->Initialize(), "Could not initialize network manager");
 		}
-
 
 		const auto title = SettingsManager::Bool("global", "isNetworkGame")
 							   ? NetworkManager::Get()->IsGameServer()

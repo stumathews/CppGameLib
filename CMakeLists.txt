@@ -146,7 +146,6 @@ set(headerFiles
     input/IInputManager.h
     json/json11.h
     Logging/ErrorLogManager.h
-    net/IElapsedTimeProvider.h
     net/BitfieldReader.h
     net/BitPacker.h
     net/BitPackingTypes.h
@@ -213,6 +212,7 @@ set(headerFiles
     time/time.h
     time/SimulationClock.h
     time/DeltaTime.h
+    time/IElapsedTimeProvider.h
     buffering/DoubleBuffer.h
     multitasking/CooperativeScheduler.h
     multitasking/Task.h

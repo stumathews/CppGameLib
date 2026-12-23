@@ -9,7 +9,7 @@ namespace gamelib
 	class HttpClient
 	{
 	public:
-		using StreamCallback = std::function<void(std::string_view)>;
+		using StreamCallback = std::function<bool(std::string_view)>;
 
 		// Post content (body) to a url; wait for the response
 		static std::string Post(const std::string& url, const std::string& body);

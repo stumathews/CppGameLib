@@ -28,5 +28,4 @@ namespace gamelib
         EXPECT_NE("", response);
     }
 
-
 }

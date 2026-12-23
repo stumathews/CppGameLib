@@ -6,6 +6,7 @@ namespace gamelib
 	{
 	public:
 		virtual ~IElapsedTimeProvider() = default;
-		virtual int GetElapsedTime() = 0;
+		virtual unsigned long GetElapsedTimeInMs() = 0;
+		virtual float  GetElapsedTimeInSecs() = 0;
 	};
 }

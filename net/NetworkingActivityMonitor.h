@@ -12,6 +12,7 @@
 #include <events/EventSubscriber.h>
 #include "objects/GameObject.h"
 #include "time/PeriodicTimer.h"
+#include "time/IElapsedTimeProvider.h"
 
 namespace gamelib
 {

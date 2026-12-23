@@ -4,7 +4,7 @@
 #include <events/Event.h>
 #include <events/NetworkPlayerJoinedEvent.h>
 
-#include "IElapsedTimeProvider.h"
+#include "../time/IElapsedTimeProvider.h"
 #include "Message.h"
 #include "events/NetworkTrafficReceivedEvent.h"
 #include "events/ReliableUdpAckPacketEvent.h"
@@ -113,7 +113,7 @@ namespace gamelib
 		statisticsSampleInterval.DoIfReady([&]()
 		{
 			// Record the current second we are in since game was started, this will be the independent variable
-			const auto tNowSecs = elapsedTimeProvider->GetElapsedTime();
+			const auto tNowSecs = elapsedTimeProvider->GetElapsedTimeInSecs();
 
 			AppendStatsToFile(tNowSecs);
 

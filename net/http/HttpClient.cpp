@@ -68,7 +68,8 @@ namespace gamelib
 
 
 
-    using StreamCallback = std::function<void(std::string_view)>;
+    // a function that deals with the chunk and returns true to abort or false to continue to receive chunks
+    using StreamCallback = std::function<bool(std::string_view)>;
 
     struct StreamContext
     {
@@ -87,7 +88,13 @@ namespace gamelib
 
         try
         {
-            context->callback(std::string_view(data, bytes));
+            const auto shouldAbort = context->callback(std::string_view(data, bytes));
+            if (shouldAbort)
+            {
+                return 0;
+            }
+
+            // continue and wait for next chunk
             return bytes;
         }
         catch (...)

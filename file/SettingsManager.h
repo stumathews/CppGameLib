@@ -33,6 +33,8 @@ namespace gamelib
 		// Integer settings
 		int GetInt(const std::string& section, const std::string& name);
 
+		float GetFloat(const std::string &section, const std::string &name);
+
 		std::vector<int> GetIntArray(const std::string &section, const std::string &name);
 
 		std::vector<std::string> GetStringArray(const std::string &section, const std::string &name);

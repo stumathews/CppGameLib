@@ -30,6 +30,13 @@ namespace gamelib
 		THROW(99, "Setting is not a bool","Settings");
 	}
 
+	float SettingDetail::ToFloat() const
+	{
+		if (Type == "float")
+			return std::stof(Value);
+		THROW(99, "Setting is not an integer", "Settings");
+	}
+
 	std::string SettingDetail::ToString() const
 	{
 		if (Type == "string")

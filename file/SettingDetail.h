@@ -13,6 +13,9 @@ namespace gamelib
 
 		[[nodiscard]] int ToInt() const;
 		[[nodiscard]] bool ToBool() const;
+
+		float ToFloat() const;
+
 		[[nodiscard]] std::string ToString() const;
 		[[nodiscard]] long ToLong() const;
 	};

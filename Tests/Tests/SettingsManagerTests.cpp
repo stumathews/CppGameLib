@@ -61,6 +61,11 @@ namespace gamelib
 		EXPECT_EQ(4, SettingsManager::Get()->GetInt("global", "max_loops"));
 	}
 
+	TEST(SettingsManagerTests, ReadFloat) {
+		SettingsManager::Get()->ReadSettingsFile();
+		EXPECT_EQ(3.4f, SettingsManager::Get()->GetFloat("global", "pi"));
+	}
+
 	TEST(SettingsManagerTests, ReadArray)
 	{
 		SettingsManager::Get()->ReadSettingsFile();

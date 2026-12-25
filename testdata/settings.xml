@@ -24,6 +24,7 @@
 		<setting name="level4FileName" type="string">data\\Level4.xml</setting>
 		<setting name="level5FileName" type="string">data\\Level5.xml</setting>
 		<setting name="disableCharacters" type="bool">false</setting>
+		<setting name="pi" type="float">3.4</setting>
 	</global>
 
 	<test>

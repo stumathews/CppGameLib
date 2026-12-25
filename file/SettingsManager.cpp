@@ -191,6 +191,18 @@ namespace gamelib
 		}
 	}
 
+	float SettingsManager::GetFloat(const std::string& section, const std::string& name)
+	{
+		try
+		{
+			return settings[section][name].ToFloat();
+		}
+		catch (exception&)
+		{
+			THROW(12, "Could not find setting [" + section + "][" + name + "]", "Settings");
+		}
+	}
+
 	std::vector<int> SettingsManager::GetIntArray(const std::string& section, const std::string& name)
 	{
 		try

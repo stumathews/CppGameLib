@@ -123,6 +123,7 @@ set(headerFiles
     file/SettingsManager.h
     file/TextFile.h
     file/ScriptManager.h
+        file/NicerXml.h
     font/FontAsset.h
     font/FontManager.h
     framework.h
@@ -520,7 +521,8 @@ add_executable(AllTests
     Tests/Tests/DeterministicEventSchedulerTests.cpp
     Tests/Tests/AnimatedSpriteTests.cpp
     Tests/Tests/BasicBehaviorTreeTests.cpp
-        Tests/Tests/GameStructureTests.cpp
+    Tests/Tests/GameStructureTests.cpp
+    Tests/Tests/NicerXmlTests.cpp
 )
 
 # Add an executable for running only the networking tests

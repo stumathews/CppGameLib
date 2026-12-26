@@ -40,12 +40,12 @@ protected:
         file <<
             R"(
             <configuration>
-               <server name="primary">
+               <server name="primary" otherName="1st">
                  <host>localhost</host>)
                   <port>8080</port>
                   <enabled>true</enabled>
                </server>
-              <server name="secondary">
+              <server name="secondary" otherName="2nd">
                   <host>192.168.1.10</host>
                    <port>9090</port>
                     <enabled>false</enabled>
@@ -466,6 +466,23 @@ TEST_F(NicerXmlTests, MissingAttributeThrows)
     EXPECT_THROW(
         root.ReadAttributeAs<std::string>("missing"),
         std::runtime_error);
+}
+
+TEST_F(NicerXmlTests, GetAttributes)
+{
+    CreateTestXmlFile();
+
+    NicerXmlDocument doc(filename.string().c_str());
+
+    auto attributes = doc.root()["server"].GetAttributes();
+
+    // Should contain two attributes
+    EXPECT_TRUE(attributes.size() == 2);
+
+    // called name
+    EXPECT_TRUE(std::count(attributes.begin(), attributes.end(), "name") == 1);
+    // and otherName
+    EXPECT_TRUE(std::count(attributes.begin(), attributes.end(), "otherName") == 1);
 }
 
 

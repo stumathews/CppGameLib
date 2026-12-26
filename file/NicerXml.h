@@ -252,6 +252,18 @@ namespace gamelib
                 element_->DeleteChild(child);
         }
 
+        std::vector<std::string> GetAttributes()
+        {
+            std::vector<std::string> attributes;
+            for (auto attribute = element_->ToElement()->FirstAttribute(); attribute; attribute = attribute->Next())
+            {
+                const auto* name = attribute->Name();
+                const auto* value = attribute->Value();
+                attributes.push_back(name);
+            }
+            return attributes;;
+        }
+
     private:
 
         tinyxml2::XMLElement* element_ = nullptr;
